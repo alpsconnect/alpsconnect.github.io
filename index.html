@@ -28,7 +28,18 @@ $("commentToggle").onclick=()=>{$("commentFields").hidden=!$("commentFields").hi
 for(const id of ["address","coords"])$(id).addEventListener("input",updateStatus);
 function gps(){const t=words[lang];if(!navigator.geolocation){$("gpsStatus").textContent=t.error;return}$("gpsStatus").textContent=t.getting;navigator.geolocation.getCurrentPosition(p=>{$("coords").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("gpsStatus").textContent=t.got;updateStatus()},e=>{$("gpsStatus").textContent=t.error+" ("+e.code+")"},{enableHighAccuracy:false,timeout:20000,maximumAge:60000})}
 $("gps").onclick=gps;$("myLocation").onclick=gps;
-$("send").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")};$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}window.location.href="https://chat.whatsapp.com/GGykEjDUUwc0UhXuWuajuU?s=cl&p=a&iam=2"};
+$("send").onclick=async()=>{
+  const m=message();if(!m)return;
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);
+    else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy");}
+    $("status").textContent=words[lang].copied;
+  }catch(e){
+    $("status").textContent=words[lang].copyError;
+    window.prompt(lang==="ru"?"Скопируйте текст сообщения:":"Copy the message:",m);
+  }
+  window.location.href="https://chat.whatsapp.com/GGykEjDUUwc0UhXuWuajuU";
+};
 $("copy").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")}$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}};
 render();updateStatus();
 })();
