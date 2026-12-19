@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>ALPS CONNECT</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2934;--gold:#d8b66a;--muted:#aab7c2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101820,#243746);font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:22px 15px}
+main{max-width:520px;margin:0 auto}.brand{text-align:center;padding:18px 8px 22px}.mark{font-size:38px}.brand h1{margin:8px 0 5px;letter-spacing:2px;font-size:27px}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}.lang{border:1px solid #536575;border-radius:20px;overflow:hidden;display:flex}.lang button{background:transparent;color:#fff;border:0;padding:8px 13px;font-weight:bold}.lang button.active{background:var(--gold);color:#15202a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.event{min-height:128px;border:1px solid #405463;border-radius:16px;background:var(--panel);color:#fff;text-align:left;padding:16px;cursor:pointer}.event:active{transform:scale(.98)}.event .emoji{font-size:30px;display:block;margin-bottom:12px}.event strong{display:block;font-size:16px;line-height:1.25}.event small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+#status{margin-top:15px;padding:12px;border-radius:12px;background:#17242e;color:var(--muted);font-size:13px;line-height:1.45;min-height:44px}
+.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1;padding:13px 10px;border-radius:12px;border:0;font-weight:bold;font-size:14px;cursor:pointer}.send{background:var(--gold);color:#17212a}.copy{background:#344958;color:white}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:18px 2px}.footer{text-align:center;color:#8294a2;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="mark">🏔️</div><h1>ALPS CONNECT</h1><div class="sub">DRIVER INFORMATION NETWORK</div></header>
+<div class="top"><span id="choose">Выберите событие</span><div class="lang"><button id="ru" class="active" onclick="setLang('ru')">RU</button><button id="en" onclick="setLang('en')">EN</button></div></div>
+<section class="grid">
+<button class="event" onclick="make('inspection')"><span class="emoji">🚧</span><strong id="t-inspection">Контроль на дороге</strong><small>Road inspection</small></button>
+<button class="event" onclick="make('radar')"><span class="emoji">📡</span><strong id="t-radar">Радар / камера скорости</strong><small>Speed camera / speed limit</small></button>
+<button class="event" onclick="make('closed')"><span class="emoji">⛔</span><strong id="t-closed">Перекрыта дорога</strong><small>Road closed</small></button>
+<button class="event" onclick="make('help')"><span class="emoji">🆘</span><strong id="t-help">Нужна помощь</strong><small>Help needed</small></button>
+</section>
+<div id="status" aria-live="polite">Нажмите на категорию. Для перекрытия дороги и запроса помощи можно добавить геолокацию.</div>
+<div class="actions"><button class="send" id="send" onclick="share()" disabled>Отправить в WhatsApp</button><button class="copy" id="copy" onclick="copyMsg()" disabled>Копировать</button></div>
+<p class="note" id="note">Страница не отправляет сообщения автоматически: WhatsApp откроется с готовым текстом, а вы выберете группу ALPS CONNECT. Геолокация запрашивается только для дорожной опасности или просьбы о помощи. Для контроля и камер скорости показываются только общие напоминания о соблюдении правил, без отметок для обхода проверок.</p>
+<div class="footer">ALPS CONNECT · Бесплатная страница</div>
+</main>
+<script>
+let lang='ru', message='', chosen='';
+const words={
+ru:{choose:'Выберите событие',status:'Сообщение подготовлено. При необходимости добавьте геолокацию.',loc:'Получить геолокацию',locwait:'Определяем местоположение…',locfail:'Не удалось получить геолокацию. Можно отправить сообщение без неё.',send:'Отправить в WhatsApp',copy:'Копировать',note:'Страница не отправляет сообщения автоматически: WhatsApp откроется с готовым текстом, а вы выберете группу ALPS CONNECT. Геолокация запрашивается только для дорожной опасности или просьбы о помощи. Для контроля и камер скорости показываются только общие напоминания о соблюдении правил, без отметок для обхода проверок.',items:{inspection:'Контроль на дороге',radar:'Радар / камера скорости',closed:'Перекрыта дорога',help:'Нужна помощь'},msgs:{inspection:'🚧 ALPS CONNECT — ROAD INSPECTION INFO\\nПожалуйста, соблюдайте требования дорожного контроля и держите документы наготове.',radar:'📡 ALPS CONNECT — SPEED CAMERA / SPEED LIMIT\\nСоблюдайте установленное ограничение скорости и дорожные знаки.',closed:'⛔ ALPS CONNECT — ДОРОГА ПЕРЕКРЫТА\\nВремя: ',help:'🆘 ALPS CONNECT — НУЖНА ПОМОЩЬ\\nВремя: '}},
+en:{choose:'Select an event',status:'Message prepared. You can add your location if needed.',loc:'Get location',locwait:'Getting location…',locfail:'Could not get location. You can send the message without it.',send:'Send to WhatsApp',copy:'Copy',note:'This page does not send messages automatically: WhatsApp opens with prepared text and you choose the ALPS CONNECT group. Location is requested only for a road hazard or help request. Inspection and speed-camera options provide general safety reminders, not live locations to avoid enforcement.',items:{inspection:'Road inspection',radar:'Speed camera / speed limit',closed:'Road closed',help:'Help needed'},msgs:{inspection:'🚧 ALPS CONNECT — ROAD INSPECTION INFO\\nPlease follow road-control instructions and keep required documents ready.',radar:'📡 ALPS CONNECT — SPEED CAMERA / SPEED LIMIT\\nFollow posted speed limits and road signs.',closed:'⛔ ALPS CONNECT — ROAD CLOSED\\nTime: ',help:'🆘 ALPS CONNECT — HELP NEEDED\\nTime: '}}
+};
+function setLang(l){lang=l;document.documentElement.lang=l;ru.classList.toggle('active',l==='ru');en.classList.toggle('active',l==='en');choose.textContent=words[l].choose;send.textContent=words[l].send;copy.textContent=words[l].copy;note.textContent=words[l].note;for(const k of ['inspection','radar','closed','help'])document.getElementById('t-'+k).textContent=words[l].items[k];status.textContent=words[l].status;}
+function make(k){chosen=k;let w=words[lang];message=w.msgs[k];if(k==='closed'||k==='help'){message+=new Date().toLocaleString();message+='\n';status.textContent=w.status+' '+(lang==='ru'?'Запрашиваем координаты…':'Requesting location…');if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{message+='📍 https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;status.textContent=w.status;},()=>{status.textContent=w.locfail;},{enableHighAccuracy:true,timeout:10000});}else status.textContent=w.locfail;}else status.textContent=w.status;send.disabled=false;copy.disabled=false;}
+function share(){if(!message)return;window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank');}
+async function copyMsg(){if(!message)return;try{await navigator.clipboard.writeText(message);status.textContent=lang==='ru'?'Скопировано. Вставьте сообщение в группу WhatsApp.':'Copied. Paste the message into the WhatsApp group.';}catch(e){status.textContent=message;}}
+</script></body></html>
