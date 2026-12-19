@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>ALPS CONNECT</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2934;--gold:#d8b66a;--muted:#aab7c2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101820,#243746);font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:22px 15px}
+main{max-width:520px;margin:0 auto}.brand{text-align:center;padding:18px 8px 22px}.mark{font-size:38px}.brand h1{margin:8px 0 5px;letter-spacing:2px;font-size:27px}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}.lang{border:1px solid #536575;border-radius:20px;overflow:hidden;display:flex}.lang button{background:transparent;color:#fff;border:0;padding:8px 13px;font-weight:bold}.lang button.active{background:var(--gold);color:#15202a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.event{min-height:128px;border:1px solid #405463;border-radius:16px;background:var(--panel);color:#fff;text-align:left;padding:16px;cursor:pointer}.event:active{transform:scale(.98)}.event .emoji{font-size:30px;display:block;margin-bottom:12px}.event strong{display:block;font-size:16px;line-height:1.25}.event small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+#status{margin-top:15px;padding:12px;border-radius:12px;background:#17242e;color:var(--muted);font-size:13px;line-height:1.45;min-height:44px}
+.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1;padding:13px 10px;border-radius:12px;border:0;font-weight:bold;font-size:14px;cursor:pointer}.send{background:var(--gold);color:#17212a}.copy{background:#344958;color:white}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:18px 2px}.footer{text-align:center;color:#8294a2;font-size:11px;margin-top:24px}
+.event[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}button:disabled{opacity:.45;cursor:not-allowed}#preview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;padding:12px;background:#17242e;border-radius:12px}#retry{background:#344958;color:white;border:0} .event.selected{border:2px solid var(--gold)}button:disabled{opacity:.45;cursor:default}#preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#17242e;padding:12px;border-radius:12px;font:14px/1.5 Arial}#fixed input{width:100%;padding:12px;margin:5px 0;background:#17242e;color:white;border:1px solid #536575;border-radius:8px}#fixed label{font-size:13px} [hidden]{display:none!important}</style>
+</head>
+<body><main>
+<header class="brand"><div class="mark">🏔️</div><h1>ALPS CONNECT</h1><div class="sub">DRIVER INFORMATION NETWORK</div></header>
+<div class="top"><span id="choose">Выберите событие</span><div class="lang"><button id="ru" class="active" onclick="setLang('ru')">RU</button><button id="en" onclick="setLang('en')">EN</button></div></div>
+<section class="grid">
+<button class="event" onclick="make('inspection')"><span class="emoji">🚧</span><strong id="t-inspection">Постоянный пункт контроля</strong><small>Permanent checkpoint</small></button>
+<button class="event" onclick="make('radar')"><span class="emoji">📡</span><strong id="t-radar">Стационарная камера</strong><small>Fixed speed camera</small></button>
+<button class="event" onclick="make('closed')"><span class="emoji">⛔</span><strong id="t-closed">Перекрыта дорога</strong><small>Road closed</small></button>
+<button class="event" onclick="make('help')"><span class="emoji">🆘</span><strong id="t-help">Нужна помощь</strong><small>Help needed</small></button>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="placeBox" hidden><label id="placeLabel" for="place"></label><input id="place" style="width:100%;padding:12px;margin:8px 0;background:#17242e;color:white;border:1px solid #536575;border-radius:8px" /></div>
+<button id="retry" hidden style="margin-top:12px;padding:12px;border-radius:10px;width:100%"></button>
+<pre id="preview" hidden></pre><div class="actions"><button class="send" id="send" disabled></button><button class="copy" id="copy" disabled></button></div><p class="note" id="note"></p><div class="footer">ALPS CONNECT · v3.0</div></main>
+<script>
+const el=id=>document.getElementById(id),keys=['inspection','radar','closed','help'],icons=['🚧','📡','⛔','🆘'];
+const T={ru:{items:['Постоянный контрольный пункт','Стационарная камера','Перекрыта дорога','Нужна помощь'],choose:'Выберите событие',wait:'Запрашиваем местоположение…',ready:'Местоположение получено',fail:'GPS недоступен. Укажите место вручную или отправьте без него.',fixed:'Укажите примерное место постоянного объекта (город, улица, дорога).',place:'Примерное местоположение',send:'Отправить в WhatsApp',copy:'Копировать',retry:'Повторить GPS',unknown:'Местоположение не указано',note:'Только информационные сообщения. Не пользуйтесь телефоном за рулём. В экстренной ситуации звоните 112.',copied:'Скопировано'},en:{items:['Permanent checkpoint','Fixed speed camera','Road closed','Help needed'],choose:'Select an event',wait:'Requesting location…',ready:'Location acquired',fail:'GPS unavailable. Enter a place or send without it.',fixed:'Enter the approximate location of the permanent object (town, street, road).',place:'Approximate location',send:'Send to WhatsApp',copy:'Copy',retry:'Retry GPS',unknown:'Location not specified',note:'Information only. Do not use your phone while driving. In emergencies call 112.',copied:'Copied'}};
+let lang='ru',chosen=null,stamp=null,fix=null,state='choose',seq=0;const geo=()=>chosen==='closed'||chosen==='help';
+function message(){if(!chosen)return '';let i=keys.indexOf(chosen),p=el('place').value.trim(),q=p||fix;return [icons[i]+' ALPS CONNECT — '+T.ru.items[i]+' / '+T.en.items[i],new Date(stamp).toLocaleString(lang==='ru'?'ru-RU':'en-GB'),'📍 '+(q||T[lang].unknown),...(q?['https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)]:[])].join('\n');}
+function render(){let w=T[lang];el('choose').textContent=w.choose;keys.forEach((k,i)=>{el('t-'+k).textContent=w.items[i];el('t-'+k).parentElement.classList.toggle('selected',chosen===k)});el('ru').classList.toggle('active',lang==='ru');el('en').classList.toggle('active',lang==='en');el('status').textContent=w[state];el('placeBox').hidden=!chosen;el('placeLabel').textContent=w.place;el('retry').hidden=!geo()||state==='wait';el('retry').textContent=w.retry;el('send').textContent=w.send;el('copy').textContent=w.copy;el('note').textContent=w.note;el('preview').hidden=!chosen;el('preview').textContent=message();el('send').disabled=el('copy').disabled=!chosen;}
+function setLang(l){lang=l;render()}
+function make(k){seq++;chosen=k;stamp=Date.now();fix=null;el('place').value='';state=geo()?'wait':'fixed';render();if(geo())requestLocation()}
+function requestLocation(){if(!geo())return;const token=++seq;state='wait';render();if(!navigator.geolocation){state='fail';render();return}navigator.geolocation.getCurrentPosition(p=>{if(token!==seq)return;fix=p.coords.latitude.toFixed(3)+','+p.coords.longitude.toFixed(3);state='ready';render()},()=>{if(token!==seq)return;state='fail';render()},{enableHighAccuracy:false,maximumAge:60000,timeout:15000})}
+el('place').oninput=render;el('retry').onclick=requestLocation;el('send').onclick=()=>{if(chosen)location.href='https://wa.me/?text='+encodeURIComponent(message())};el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(message());el('status').textContent=T[lang].copied}catch(e){let r=document.createRange();r.selectNodeContents(el('preview'));let s=window.getSelection();s.removeAllRanges();s.addRange(r)}};render();
+</script></body></html>
