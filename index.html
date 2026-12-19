@@ -3,13 +3,13 @@
 <title>ALPS CONNECT</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b24,#243b4b);color:#f5f7fa;font:16px Arial,sans-serif}main{max-width:650px;margin:auto;padding:22px 16px}h1{text-align:center;color:#e6c478;letter-spacing:2px}.sub{text-align:center;color:#aabac7}section{background:#1b2c39;border-radius:20px;padding:20px;margin:18px 0}h2{font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.event{min-height:135px;text-align:left;background:#1b2b38;border:1px solid #455966;border-radius:24px;padding:20px;font-weight:700;font-size:17px}.event span{display:block;font-size:31px;margin-bottom:20px}.selected{border:3px solid #dfbc6b}button{cursor:pointer;color:white;background:#344d5d;border:1px solid #607789;border-radius:14px;padding:14px;font-size:16px;font-weight:700;margin:5px 0}.gold{background:#dfbc6b;color:#17242d}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions button{min-height:66px}input,select,textarea{width:100%;padding:15px;margin:8px 0 16px;background:#10212d;color:white;border:1px solid #586e7e;border-radius:13px;font-size:16px}label{display:block;margin-top:10px}.muted{color:#bac8d1;line-height:1.5}#status{padding:15px;background:#10212d;border-radius:12px;margin:16px 0}footer{text-align:center;color:#aebdc8;font-size:13px;padding:20px}
-</style></head><body><main><h1>🏔️ ALPS CONNECT</h1><p class="sub">DRIVER INFORMATION NETWORK · v5.3</p>
+</style></head><body><main><h1>🏔️ ALPS CONNECT</h1><p class="sub">DRIVER INFORMATION NETWORK · v5.2</p>
 <section><button id="lang">🇬🇧 English / Русский</button><h2 id="eventTitle">Выберите событие</h2><div class="grid" id="events"></div></section>
 <section><h2 id="locationTitle">Местоположение события</h2><button class="gold" id="myLocation">📍 Моё местоположение</button><div><button id="manual">✏️ Указать вручную</button></div><div><button id="gps">📍 Определить местоположение</button></div>
 <div id="manualFields" hidden><label id="addressLabel">Адрес или название места</label><input id="address" placeholder="Chamonix, France"><label id="coordsLabel">Координаты (необязательно)</label><input id="coords" placeholder="45.9237, 6.8694"></div>
 <p class="muted" id="gpsStatus">Используйте GPS или укажите адрес вручную.</p><label id="directionLabel">Направление движения (необязательно)</label><select id="direction"><option value="">Не указано / Not specified</option><option value="N">↑ Север / North</option><option value="NE">↗ Северо-восток / Northeast</option><option value="E">→ Восток / East</option><option value="SE">↘ Юго-восток / Southeast</option><option value="S">↓ Юг / South</option><option value="SW">↙ Юго-запад / Southwest</option><option value="W">← Запад / West</option><option value="NW">↖ Северо-запад / Northwest</option></select>
 <button id="commentToggle">💬 Добавить комментарий</button><div id="commentFields" hidden><label id="commentLabel">Комментарий (необязательно)</label><textarea id="comment" rows="3"></textarea></div>
-<div id="status" role="status">Выберите событие и укажите место.</div><div class="actions"><button class="gold" id="send">Отправить в WhatsApp</button><button id="copy">Копировать</button></div></section><footer>Не пользуйтесь телефоном за рулём. При экстренной ситуации звоните 112.<p>ALPS CONNECT · v5.3</p></footer></main>
+<div id="status" role="status">Выберите событие и укажите место.</div><div class="actions"><button class="gold" id="send">Отправить в WhatsApp</button><button id="copy">Копировать</button></div></section><footer>Не пользуйтесь телефоном за рулём. При экстренной ситуации звоните 112.<p>ALPS CONNECT · v5.2</p></footer></main>
 <script>
 (()=>{
 "use strict";
@@ -28,17 +28,7 @@ $("commentToggle").onclick=()=>{$("commentFields").hidden=!$("commentFields").hi
 for(const id of ["address","coords"])$(id).addEventListener("input",updateStatus);
 function gps(){const t=words[lang];if(!navigator.geolocation){$("gpsStatus").textContent=t.error;return}$("gpsStatus").textContent=t.getting;navigator.geolocation.getCurrentPosition(p=>{$("coords").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("gpsStatus").textContent=t.got;updateStatus()},e=>{$("gpsStatus").textContent=t.error+" ("+e.code+")"},{enableHighAccuracy:false,timeout:20000,maximumAge:60000})}
 $("gps").onclick=gps;$("myLocation").onclick=gps;
-$("send").onclick=async()=>{
- const m=message();if(!m)return;
- try{
-  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(m)}
-  else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")}
-  $("status").textContent=lang==="ru"?"Сообщение скопировано. В группе WhatsApp вставьте его и нажмите «Отправить».":"Message copied. Paste it into the WhatsApp group and tap Send.";
-  window.location.href="https://chat.whatsapp.com/GGykEjDUUwc0UhXuWuajuU";
- }catch(e){
-  $("status").textContent=lang==="ru"?"Не удалось скопировать автоматически. Нажмите «Копировать» и откройте группу вручную.":"Automatic copy failed. Tap Copy and open the group manually.";
- }
-};
+$("send").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")};$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}window.location.href="https://chat.whatsapp.com/GGykEjDUUwc0UhXuWuajuU?s=cl&p=a&iam=2"};
 $("copy").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")}$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}};
 render();updateStatus();
 })();
