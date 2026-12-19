@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALPS CONNECT</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2934;--gold:#d8b66a;--muted:#aab7c2}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101820,#243746);font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:22px 15px}
+main{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;gap:12px}
+h2{font-size:18px;margin:0}
+.lang{border:1px solid #536575;border-radius:22px;overflow:hidden;display:flex;flex-shrink:0}
+.lang button{background:transparent;color:#fff;border:0;padding:12px 15px;font-weight:bold;font-size:16px;border-radius:0}
+.lang button.active{background:var(--gold);color:#15202a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.event{min-height:180px;border:1px solid #405463;border-radius:18px;background:var(--panel);color:#fff;text-align:left;padding:17px;cursor:pointer;font-size:16px;font-weight:bold;line-height:1.35}
+.event:active{transform:scale(.98)}
+.event span{font-size:30px;display:block;margin-bottom:20px}
+.event small{display:block;color:var(--muted);margin-top:7px;font-size:12px;font-weight:normal}
+.event.selected{border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#status{margin-top:15px;padding:14px;border-radius:12px;background:#17242e;color:var(--muted);font-size:13px;line-height:1.5;min-height:44px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1;padding:13px 10px;border-radius:12px;border:0;font-weight:bold;font-size:14px;cursor:pointer}
+.send{background:var(--gold);color:#17212a}
+.copy{background:#344958;color:white}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 2px}
+.footer{text-align:center;color:#8294a2;font-size:11px;margin-top:24px}
+.details{margin-top:14px;padding:15px;background:#1b2934;border-radius:14px}
+.details button{background:#344958;color:white;border:0;border-radius:10px;padding:12px;font-size:14px;cursor:pointer;margin:4px 5px 5px 0}
+.details button.gold{background:var(--gold);color:#17212a}
+label{display:block;color:#d4dfe8;margin:12px 0 4px;font-size:14px}
+input,select,textarea{width:100%;padding:12px;background:#10212d;color:#fff;border:1px solid #586e7e;border-radius:9px;font-size:15px}
+#gpsStatus{color:var(--muted);font-size:13px;line-height:1.5}
+</style></head><body><main>
+<div class="top"><h2 id="eventTitle">Выберите событие</h2><div class="lang"><button id="ruButton" class="active" type="button">RU</button><button id="enButton" type="button">EN</button></div></div>
+<div class="grid" id="events"></div>
+<div id="status" role="status">Выберите событие и укажите место.</div>
+<div class="details">
+<div><button id="myLocation" class="gold" type="button">📍 Моё местоположение</button></div>
+<div><button id="manual" type="button">✏️ Указать вручную</button><button id="gps" type="button">📍 Повторить GPS</button></div>
+<div id="manualFields" hidden><label id="addressLabel">Адрес или название места</label><input id="address" placeholder="Chamonix, France"><label id="coordsLabel">Координаты (необязательно)</label><input id="coords" placeholder="45.9237, 6.8694"></div>
+<p id="gpsStatus">Используйте GPS или укажите адрес вручную.</p>
+<label id="directionLabel">Направление движения (необязательно)</label>
+<select id="direction"><option value="">Не указано / Not specified</option><option value="N">↑ Север / North</option><option value="NE">↗ Северо-восток / Northeast</option><option value="E">→ Восток / East</option><option value="SE">↘ Юго-восток / Southeast</option><option value="S">↓ Юг / South</option><option value="SW">↙ Юго-запад / Southwest</option><option value="W">← Запад / West</option><option value="NW">↖ Северо-запад / Northwest</option></select>
+<button id="commentToggle" type="button">💬 Добавить комментарий</button><div id="commentFields" hidden><label id="commentLabel">Комментарий (необязательно)</label><textarea id="comment" rows="3"></textarea></div>
+</div>
+<div class="actions"><button id="send" class="send" type="button">Отправить в WhatsApp</button><button id="copy" class="copy" type="button">Копировать</button></div>
+<p class="note">GPS используется для сообщений о дорожной обстановке. Не пользуйтесь телефоном за рулём. При угрозе жизни звоните 112.</p>
+<div class="footer">ALPS CONNECT · v5.2</div>
+</main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const categories=[["🚧","Контроль на дороге","Road check"],["📡","Радар","Speed camera"],["⛔","Перекрыта дорога","Road closed"],["🆘","Нужна помощь","Help needed"],["🚗","Пробка","Traffic jam"],["⛓️","Цепи обязательны","Snow chains required"]];
+let lang="ru",selected=-1;
+const words={ru:{event:"Выберите событие",location:"Местоположение события",my:"📍 Моё местоположение",manual:"✏️ Указать вручную",gps:"📍 Определить местоположение",address:"Адрес или название места",coords:"Координаты (необязательно)",direction:"Направление движения (необязательно)",comment:"💬 Добавить комментарий",commentLabel:"Комментарий (необязательно)",send:"Отправить в WhatsApp",copy:"Копировать",start:"Выберите событие и укажите место.",needEvent:"Сначала выберите событие.",needPlace:"Укажите адрес или получите GPS.",getting:"Определяем местоположение...",got:"Местоположение получено.",error:"GPS недоступен. Укажите адрес вручную.",copied:"Сообщение скопировано.",copyError:"Не удалось скопировать сообщение."},en:{event:"Select an event",location:"Event location",my:"📍 My location",manual:"✏️ Enter manually",gps:"📍 Detect location",address:"Address or place name",coords:"Coordinates (optional)",direction:"Travel direction (optional)",comment:"💬 Add comment",commentLabel:"Comment (optional)",send:"Send to WhatsApp",copy:"Copy",start:"Select an event and add location.",needEvent:"Select an event first.",needPlace:"Enter an address or get GPS.",getting:"Getting location...",got:"Location received.",error:"GPS unavailable. Enter an address manually.",copied:"Message copied.",copyError:"Could not copy message."}};
+function render(){const t=words[lang];for(const [id,key] of [["eventTitle","event"],["myLocation","my"],["manual","manual"],["gps","gps"],["addressLabel","address"],["coordsLabel","coords"],["directionLabel","direction"],["commentToggle","comment"],["commentLabel","commentLabel"],["send","send"],["copy","copy"]])$(id).textContent=t[key];$("events").replaceChildren();categories.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="event"+(selected===i?" selected":"");const s=document.createElement("span");s.textContent=c[0];const title=document.createElement("strong");title.textContent=c[lang==="ru"?1:2];const sub=document.createElement("small");sub.textContent=c[2];b.append(s,title,sub);b.onclick=()=>{selected=i;render();updateStatus()};$("events").append(b)});}
+function coordinates(){const v=$("coords").value.trim();const m=v.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);if(!m)return null;const a=Number(m[1]),b=Number(m[2]);return Math.abs(a)<=90&&Math.abs(b)<=180?`${a},${b}`:null}
+function locationData(){const address=$("address").value.trim(),coord=coordinates();if(!address&&!coord)return null;return {place:address||coord,map:coord?"https://www.google.com/maps?q="+encodeURIComponent(coord):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address)}}
+function updateStatus(){const t=words[lang];$("status").textContent=selected<0?t.needEvent:!locationData()?t.needPlace:t.start}
+function message(){const t=words[lang];if(selected<0){$("status").textContent=t.needEvent;return null}const loc=locationData();if(!loc){$("status").textContent=t.needPlace;return null}const c=categories[selected],dir=$("direction").value,comment=$("comment").value.trim();return ["🏔️ ALPS CONNECT",c[0]+" "+c[lang==="ru"?1:2],"📍 "+loc.place,loc.map,dir?"➡️ "+dir:"",comment?"💬 "+comment:"","🕒 "+new Date().toLocaleString(lang==="ru"?"ru-RU":"en-GB")].filter(Boolean).join("\n")}
+function setLang(v){lang=v;document.documentElement.lang=lang;$("ruButton").classList.toggle("active",lang==="ru");$("enButton").classList.toggle("active",lang==="en");render();updateStatus()}
+$("ruButton").onclick=()=>setLang("ru");
+$("enButton").onclick=()=>setLang("en");
+$("manual").onclick=()=>{$("manualFields").hidden=!$("manualFields").hidden};
+$("commentToggle").onclick=()=>{$("commentFields").hidden=!$("commentFields").hidden};
+for(const id of ["address","coords"])$(id).addEventListener("input",updateStatus);
+function gps(){const t=words[lang];if(!navigator.geolocation){$("gpsStatus").textContent=t.error;return}$("gpsStatus").textContent=t.getting;navigator.geolocation.getCurrentPosition(p=>{$("coords").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("gpsStatus").textContent=t.got;updateStatus()},e=>{$("gpsStatus").textContent=t.error+" ("+e.code+")"},{enableHighAccuracy:false,timeout:20000,maximumAge:60000})}
+$("gps").onclick=gps;$("myLocation").onclick=gps;
+$("send").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")};$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}window.location.href="https://chat.whatsapp.com/GGykEjDUUwc0UhXuWuajuU?s=cl&p=a&iam=2"};
+$("copy").onclick=async()=>{const m=message();if(!m)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m);else{const ta=document.createElement("textarea");ta.value=m;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy")}$("status").textContent=words[lang].copied}catch(e){$("status").textContent=words[lang].copyError}};
+render();updateStatus();
+})();
+</script></body></html>
